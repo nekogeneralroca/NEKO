@@ -1,9 +1,15 @@
 # NEKO · Administración del catálogo
 
+## Actualizar una tienda existente
+
+Primero reemplazá app.js y styles.css en la raíz de tu tienda con los archivos de NEKO-actualizar-stock.zip. Conservá catalogo.js y config.js. Esperá a que termine la publicación de la tienda antes de guardar desde el nuevo panel. No uses el panel viejo para editar el nuevo formato.
+
+Abrí el nuevo NEKO-admin.html en tu equipo. Conectá con GitHub o elegí «Abrir un catálogo local existente» para leer tu archivo catalogo.js. El panel convierte la disponibilidad anterior de cada peso en la misma selección para todos sus sabores. Si 50 g estaba agotado, marcá Pescado para ofrecer solo ese sabor. Los datos se modifican al guardar en GitHub o al reemplazar el archivo por la descarga local.
+
 ## Probar sin repositorio
 
 1. Abrí NEKO-admin.html en tu navegador y elegí **Probar sin GitHub**. El panel local empieza con los seis productos originales y los precios en blanco cada vez que entrás a este modo.
-2. Editá los nombres de las presentaciones, precios en pesos argentinos enteros y disponibilidad. Para los combos, cargá el precio de los siete sobres juntos. Un campo vacío mantiene «Consultar precio». Cada tamaño comparte el precio y el stock entre sabores.
+2. Editá los nombres de las presentaciones, precios en pesos argentinos enteros y disponibilidad. Para los combos, cargá el precio de los siete sobres juntos. Un campo vacío mantiene «Consultar precio». Cada peso comparte el precio entre sabores. El stock se marca por separado para Pollo, Carne, Pescado y, en combos, Mix. «Todos» activa o desactiva el peso completo. Controlá los combos y el Mix por separado, incluso si se agotó un sabor individual.
 3. Elegí **Descargar catalogo.js** y reemplazá el archivo del mismo nombre en la carpeta de la tienda. Abrí index.html para ver el resultado. Guardá una copia del archivo anterior por si querés volver atrás.
 
 ## Preparar el repositorio
@@ -19,7 +25,7 @@ Abrí tu copia de **NEKO-admin.html**. Ingresá usuario/repositorio o la URL del
 
 **Guardar en GitHub** crea un commit de catalogo.js en la rama predeterminada. La rama debe permitir esa escritura. Si GitHub rechaza el cambio, no se muestra como guardado. Si otra persona editó el catálogo, copiá tus cambios antes de recargar y volver a aplicarlos. Si se pierde la conexión, comprobá el último commit antes de reintentar. Pages puede tardar unos minutos en actualizar la tienda. Recargá la página para recibir los cambios.
 
-La disponibilidad es manual. No se descuentan unidades al abrir WhatsApp. Una presentación agotada aparece tachada y no permite pedir. Al elegir otra presentación disponible se habilita el botón. El mensaje para WhatsApp incluye cantidad, nombre, contenido y sabor, suscripción si corresponde, precio unitario y total. Con precio vacío consulta el importe. No incluye envío. Confirmá los importes y la disponibilidad antes de aceptar un pedido, ya que el cliente puede editar el mensaje.
+La disponibilidad es manual. No se descuentan unidades al abrir WhatsApp. Los sabores agotados se tachan y no se pueden pedir. Solo se tacha un peso si no quedan sabores disponibles. Al elegir otra presentación disponible se habilita el botón. El mensaje para WhatsApp incluye cantidad, nombre, contenido y sabor, suscripción si corresponde, precio unitario y total. Con precio vacío consulta el importe. No incluye envío. Confirmá los importes y la disponibilidad antes de aceptar un pedido, ya que el cliente puede editar el mensaje.
 
 ## Archivos de trabajo
 

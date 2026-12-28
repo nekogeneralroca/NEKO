@@ -33,9 +33,18 @@ details{margin-top:22px}
 #source{overflow-wrap:anywhere}
 @media(max-width:720px){
 .row{grid-template-columns:1fr 1fr;gap:10px}
-.row label:first-of-type{grid-column:span 2}
-.stock{grid-column:2;grid-row:1;justify-content:end}
-.row label:nth-of-type(2){grid-column:span 2}
+.row > label:first-of-type{grid-column:span 2}
+.all{grid-column:2;grid-row:1;justify-content:end}
+.row > label:nth-of-type(2){grid-column:span 2}
 #login button{width:100%;margin-bottom:8px}
 .actions button{flex:auto}
 }
+
+.import{margin-top:18px}
+.variants{grid-column:2/-1;border:0;display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:0;min-width:0}
+.variants legend{font-size:13px;margin-bottom:5px;color:#725340}
+.variants label{border:1px solid #adc1a1;border-radius:5px;min-height:44px;justify-content:center;background:#f0f4e8;flex:1;padding:6px 10px}
+.variants label:has(:not(:checked)){background:#ffede4;border-color:#d5a48c;text-decoration:line-through}
+.all:has(:indeterminate){color:#704529}
+.actions{z-index:1}
+@media(max-width:720px){.variants{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}}

@@ -3,6 +3,14 @@
 const el=id=>document.getElementById(id);
 const groups={individuales:'Porciones individuales',combos:'Combos semanales'};
 const weights=[50,100,150];
+const flavors=group=>group==='combos'?['Pollo','Carne','Pescado','Mix']:['Pollo','Carne','Pescado'];
+function normalizeStock(group,stock){
+  const keys=flavors(group);
+  if(typeof stock==='boolean')return Object.fromEntries(keys.map(type=>[type,stock]));
+  if(!stock || Object.keys(stock).length!==keys.length || keys.some(type=>typeof stock[type]!=='boolean'))
+    throw Error('Revisá la disponibilidad por sabor en el catálogo.');
+  return stock;
+}
 const prefix='const NEKO_CATALOGO = ';
 let session=null, original, sha, busy=false, dirty=false;
 const serialize=data=>prefix+JSON.stringify(data,null,2)+';\n';
@@ -16,8 +24,9 @@ function parse(source){
     for(const w of weights){
       const item=data[group][w];
       if(!item || typeof item.nombre!=='string'||!item.nombre.trim()||item.nombre.length>48||
-        !validPrice(item.precio)||typeof item.stock!=='boolean'||Object.keys(item).length!==3)
+        !validPrice(item.precio)||Object.keys(item).length!==3)
         throw Error('Revisá los datos del catálogo en GitHub.');
+      item.stock=normalizeStock(group,item.stock);
     }
   }
   if(Object.keys(data).length!==2)throw Error('El catálogo contiene grupos desconocidos.');
@@ -88,10 +97,16 @@ function render(data){
       row.innerHTML=`<strong>${group==='combos'?7*weight+' g\n7 × ':''}${weight} g</strong>
         <label>Nombre<input class="name" maxlength="48" required></label>
         <label>${group==='combos'?'Precio del combo':'Precio por unidad'}<input class="price" type="text" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9" placeholder="Consultar"></label>
-        <label class="stock"><input type="checkbox"><span></span></label>`;
+        <label class="stock all"><input type="checkbox" aria-label="Todos los sabores de ${title} de ${weight} g"><span></span></label>
+        <fieldset class="variants"><legend>Stock por sabor</legend>
+          ${flavors(group).map(type=>`<label class="stock"><input type="checkbox" value="${type}">${type}</label>`).join('')}
+        </fieldset>`;
       row.querySelector('.name').value=item.nombre;
       row.querySelector('.price').value=item.precio??'';
-      row.querySelector('[type=checkbox]').checked=item.stock;
+      const boxes=row.querySelectorAll('.variants input');
+      boxes.forEach(box=>box.checked=item.stock[box.value]);
+      const all=row.querySelector('.all input');
+      all.oninput=()=>boxes.forEach(box=>box.checked=all.checked);
       box.append(row);
     }
     el('groups').append(box);
@@ -105,13 +120,18 @@ function refresh(){
     const {group,weight}=row.dataset;
     const name=row.querySelector('.name'),price=row.querySelector('.price');
     const nombre=name.value.trim(),precio=price.value===''?null:Number(price.value);
-    const stock=row.querySelector('input[type=checkbox]').checked;
+    const boxes=[...row.querySelectorAll('.variants input')];
+    const stock=Object.fromEntries(boxes.map(box=>[box.value,box.checked]));
+    const count=boxes.filter(box=>box.checked).length;
+    const all=row.querySelector('.all input');
+    all.checked=count===boxes.length;
+    all.indeterminate=count>0 && !all.checked;
     name.setCustomValidity(nombre?'':'Ingresá un nombre.');
     price.setCustomValidity(validPrice(precio)?'':'Ingresá pesos enteros mayores que cero o dejá el campo vacío.');
-    row.querySelector('.stock span').textContent=stock?'Hay stock':'Sin stock';
+    row.querySelector('.all span').textContent=all.checked?'Todos':count?count+' de '+boxes.length:'Sin stock';
     data[group][weight]={nombre,precio,stock};
     const old=original[group][weight];
-    if(old.nombre!==nombre||old.precio!==precio||old.stock!==stock)changed++;
+    if(old.nombre!==nombre||old.precio!==precio||boxes.some(box=>old.stock[box.value]!==box.checked))changed++;
   }
   dirty=changed>0;
   el('changes').textContent=changed?changed+(changed===1?' cambio pendiente':' cambios pendientes'):'Sin cambios pendientes';
@@ -126,6 +146,18 @@ el('login').onsubmit=e=>{
   if(!/^[\w-]+\/[\w.-]+$/.test(repo)||/\/\.{1,2}$/.test(repo))return status('Ingresá el repositorio como usuario/nombre.');
   if(!/^github_pat_[A-Za-z0-9_]+$/.test(token))return status('Usá un token fine-grained de GitHub.');
   load({repo,token});
+};
+el('import').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  e.target.value='';
+  try{
+    if(file.size>100000)throw Error('Elegí el archivo catalogo.js de la tienda.');
+    const data=parse(await file.text());
+    el('token').value='';
+    render(data);
+    status('Archivo local cargado. Descargá el catálogo después de editarlo.');
+  }catch(error){report(error)}
 };
 el('demo').onclick=()=>{
   el('token').value='';
@@ -174,7 +206,7 @@ window.addEventListener('pagehide',logout);
 function localData(){
   const data={individuales:{},combos:{}};
   for(const group in groups)weights.forEach((weight,i)=>{
-    data[group][weight]={nombre:group==='combos'?'COMBO 0'+(i+1):'NEKO '+weight,precio:null,stock:true};
+    data[group][weight]={nombre:group==='combos'?'COMBO 0'+(i+1):'NEKO '+weight,precio:null,stock:normalizeStock(group,true)};
   });
   return data;
 }

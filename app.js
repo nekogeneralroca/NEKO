@@ -127,8 +127,18 @@ function buildShop(group){
   const flavors=['Pollo','Carne','Pescado'];
   if(combo)flavors.push('Mix');
   const products=NEKO_CATALOGO[group];
-  const firstAvailable=sizes.findIndex(size=>products[size].stock);
-  let flavor=combo?'Mix':'Pollo',index=products[100].stock || firstAvailable<0 ? 1 : firstAvailable,quantity=1;
+  // Los catálogos anteriores tenían una sola disponibilidad por tamaño.
+  function available(size,type){
+    const stock=products[size].stock;
+    return typeof stock==='boolean' ? stock : stock?.[type]===true;
+  }
+  const hasStock=size=>flavors.some(type=>available(size,type));
+  const firstAvailable=sizes.findIndex(hasStock);
+  let index=hasStock(100)||firstAvailable<0 ? 1 : firstAvailable,quantity=1;
+  let flavor=combo?'Mix':'Pollo';
+  if(!available(sizes[index],flavor)){
+    flavor=flavors.find(type=>available(sizes[index],type))||flavor;
+  }
   const name=combo?'Combo semanal':'Porción individual';
   const buttons=options=>options.map(value=>`<button type="button" aria-pressed="false">${value}</button>`).join('');
   section.innerHTML=`
@@ -160,7 +170,7 @@ function buildShop(group){
       ${combo?'<label><input type="checkbox" id="repeat"> Suscripción semanal</label>':''}</div>
     </div>`;
   for(const [i,button] of [...find('.sizes').children].entries()){
-    if(!products[sizes[i]].stock){
+    if(!hasStock(sizes[i])){
       button.classList.add('sold');
       button.setAttribute('aria-label',button.textContent+' · Sin stock');
     }
@@ -212,7 +222,8 @@ function buildShop(group){
   function update(){
     closePanel();
     const size=sizes[index];
-    const {nombre:title,precio:pricePerUnit,stock}=products[size];
+    const {nombre:title,precio:pricePerUnit}=products[size];
+    const stock=available(size,flavor);
     const content=combo?'7 × '+size+' g · '+totals[index]+' en total':'1 porción de '+size+' g';
 
     const taste=flavor==='Mix'?'Mix ('+mix+')':flavor;
@@ -223,7 +234,16 @@ function buildShop(group){
     packets.setAttribute('aria-label',content+' de '+taste);
     packets.style.setProperty('--scale',0.91+index*0.09);
     find('.taste').textContent=flavor==='Mix'?mix+'.':combo?'7 porciones de '+flavor.toLowerCase()+'.':'Una porción de '+flavor.toLowerCase()+' al vacío.';
-    for(const btn of find('.flavors').children)btn.setAttribute('aria-pressed',btn.textContent.trim()===flavor);
+    if(!stock) find('.taste').textContent=hasStock(size)
+      ? flavor+' sin stock. Elegí otro sabor o peso.'
+      : firstAvailable<0?'Todas las presentaciones están agotadas.':'Sin stock para este peso. Elegí otro.';
+    for(const btn of find('.flavors').children){
+      const type=btn.textContent.trim();
+      btn.disabled=!available(size,type);
+      btn.classList.toggle('sold',btn.disabled);
+      btn.setAttribute('aria-label',type+(btn.disabled?' · Sin stock':''));
+      btn.setAttribute('aria-pressed',String(type===flavor && stock));
+    }
     Array.from(find('.sizes').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',i===index));
     find('output').textContent=quantity;
     find('.qty button').disabled=!stock || quantity===1;

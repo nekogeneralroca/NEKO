@@ -373,3 +373,5 @@ dialog{background:var(--ondas),var(--fibra),#fff4df}
  .methods [aria-pressed=true] .paw{animation:imprint .28s ease-out}
 }
 @container(max-width:290px){.delivery{padding:13px 9px}.methods button,.confirm{font-size:13px}}
+.flavors button.sold{opacity:.52;text-decoration:line-through;cursor:not-allowed}
+.flavors button.sold:hover{color:#4c3526}

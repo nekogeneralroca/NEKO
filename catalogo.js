@@ -1,36 +1,63 @@
 const NEKO_CATALOGO = {
   "individuales": {
     "50": {
-      "nombre": "NEKO",
-      "precio": 15000,
-      "stock": true
+      "nombre": "NEKO 50",
+      "precio": null,
+      "stock": {
+        "Pollo": true,
+        "Carne": true,
+        "Pescado": true
+      }
     },
     "100": {
-      "nombre": "NEKO",
-      "precio": 25000,
-      "stock": true
+      "nombre": "NEKO 100",
+      "precio": null,
+      "stock": {
+        "Pollo": true,
+        "Carne": true,
+        "Pescado": true
+      }
     },
     "150": {
-      "nombre": "NEKO",
-      "precio": 9999,
-      "stock": false
+      "nombre": "NEKO 150",
+      "precio": null,
+      "stock": {
+        "Pollo": true,
+        "Carne": true,
+        "Pescado": true
+      }
     }
   },
   "combos": {
     "50": {
-      "nombre": "NEKOMBO",
-      "precio": 15000,
-      "stock": false
+      "nombre": "COMBO 01",
+      "precio": null,
+      "stock": {
+        "Pollo": true,
+        "Carne": true,
+        "Pescado": true,
+        "Mix": true
+      }
     },
     "100": {
-      "nombre": "NEKOMBO",
-      "precio": 20000,
-      "stock": true
+      "nombre": "COMBO 02",
+      "precio": null,
+      "stock": {
+        "Pollo": true,
+        "Carne": true,
+        "Pescado": true,
+        "Mix": true
+      }
     },
     "150": {
-      "nombre": "NEKOMBO",
-      "precio": 40000,
-      "stock": true
+      "nombre": "COMBO 03",
+      "precio": null,
+      "stock": {
+        "Pollo": true,
+        "Carne": true,
+        "Pescado": true,
+        "Mix": true
+      }
     }
   }
 };

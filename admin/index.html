@@ -24,11 +24,12 @@
 <button class="primary" id="connect">Conectar</button>
 <button type="button" id="demo">Probar sin GitHub</button>
 </form>
+<label class="import">Abrir un catálogo local existente<input type="file" id="import" accept=".js"></label>
 <details><summary>Cómo configurar el acceso</summary><p>Subí los archivos de la tienda a la raíz de la rama predeterminada. En GitHub entrá en Settings → Developer settings → Personal access tokens → Fine-grained tokens. Elegí solo ese repositorio, definí una fecha de vencimiento y habilitá Contents con lectura y escritura. Conservá el token en tu gestor de contraseñas.</p></details>
 </section>
 <form id="editor" hidden>
 <div class="bar"><strong id="source"></strong><button type="button" id="reload">Recargar</button></div>
-<p>Precios en pesos argentinos, sin puntos ni centavos. Dejá el campo vacío para mostrar «Consultar precio». Cada presentación incluye todos sus sabores.</p>
+<p>Precios en pesos argentinos, sin puntos ni centavos. Dejá el campo vacío para mostrar «Consultar precio». El precio vale para todos los sabores de ese peso. Marcá solo los disponibles. Los combos y el Mix tienen stock propio.</p>
 <div id="groups"></div>
 <div class="actions bar"><span id="changes" role="status"></span><button id="save" class="primary" disabled>Guardar en GitHub</button></div>
 </form>
