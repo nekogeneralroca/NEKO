@@ -2,34 +2,34 @@ const NEKO_CATALOGO = {
   "individuales": {
     "50": {
       "nombre": "NEKO 50",
-      "precio": null,
+      "precio": 15000,
       "stock": true
     },
     "100": {
       "nombre": "NEKO 100",
-      "precio": null,
+      "precio": 25000,
       "stock": true
     },
     "150": {
       "nombre": "NEKO 150",
-      "precio": null,
-      "stock": true
+      "precio": 9999,
+      "stock": false
     }
   },
   "combos": {
     "50": {
-      "nombre": "COMBO 01",
-      "precio": null,
-      "stock": true
+      "nombre": "NEKOMBO",
+      "precio": 15000,
+      "stock": false
     },
     "100": {
-      "nombre": "COMBO 02",
-      "precio": null,
+      "nombre": "NEKOMBO",
+      "precio": 20000,
       "stock": true
     },
     "150": {
-      "nombre": "COMBO 03",
-      "precio": null,
+      "nombre": "NEKOMBO",
+      "precio": 40000,
       "stock": true
     }
   }
