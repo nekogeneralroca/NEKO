@@ -52,25 +52,28 @@ function message(link,content){
 
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 // Si el visitante ya está navegando, no moverle el catálogo.
-const intro=$('.intro');
-const reveal=intro.getAnimations().find(a=>a.animationName==='reveal-products');
-if(reveal){
+const reveal=document.getAnimations().filter(a=>
+  ['reveal-products','slide-up','photo-fit'].includes(a.animationName));
+if(reveal.length){
   const hold=()=>{
-    if(scrollY>0 && reveal.playState==='running'){
-      reveal.pause();
-      removeEventListener('scroll',hold);
+    if(scrollY<=0)return;
+    for(const animation of reveal){
+      if(animation.playState==='running')animation.pause();
     }
+    removeEventListener('scroll',hold);
   };
   addEventListener('scroll',hold,{passive:true});
-  reveal.finished.then(()=>removeEventListener('scroll',hold),()=>removeEventListener('scroll',hold));
+  Promise.allSettled(reveal.map(a=>a.finished)).then(()=>removeEventListener('scroll',hold));
 }
 const toggle=$('#motion');
 const film=$('#film');
 const stage=$('.stage');
 let paused=motion.matches, timer;
-$('#second').src=config.secondPhoto;
+const second=$('#second');
+let preloadTimer;
 function playback(){
   clearInterval(timer);
+  clearTimeout(preloadTimer);
   toggle.setAttribute('aria-label',paused?'Reproducir portada':'Pausar portada');
   toggle.textContent=paused?'▶':'Ⅱ';
   const stop=paused||document.hidden;
@@ -78,7 +81,12 @@ function playback(){
     if(stop)film.pause();
     else film.play().catch(()=>{if(!paused&&!document.hidden){paused=true;playback()}});
   }else if(!stop){
-    timer=setInterval(()=>stage.classList.toggle('next'),6500);
+    if(!second.hasAttribute('src')){
+      preloadTimer=setTimeout(()=>{second.src=config.secondPhoto},3000);
+    }
+    timer=setInterval(()=>{
+      if(second.complete && second.naturalWidth)stage.classList.toggle('next');
+    },6500);
   }
 }
 if(config.video){
@@ -256,14 +264,14 @@ window.addEventListener('hashchange',revealBenefits);
 document.querySelectorAll('a[href="#beneficios"]').forEach(link=>link.onclick=()=>$('#beneficios').open=true);
 revealBenefits();
 
-const sello = new Audio('assets/sello.wav');
+const sello = new Audio('assets/sello.mp3');
 sello.preload = 'auto';
 function playSeal(){
   sello.currentTime=0;
   sello.play().catch(()=>{});
 }
 
-const introSeal = new Audio('assets/sello-neko.wav');
+const introSeal = new Audio('assets/sello-neko.mp3');
 introSeal.preload = 'auto';
 $('main').addEventListener('animationstart',function onImpact(event){
   if(event.animationName!=='page-impact') return;
@@ -273,7 +281,7 @@ $('main').addEventListener('animationstart',function onImpact(event){
   introSeal.play().catch(()=>{});
 });
 
-const miau = new Audio('assets/miau.wav');
+const miau = new Audio('assets/miau.mp3');
 miau.preload = 'auto';
 
 let helpTimer;

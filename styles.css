@@ -1,5 +1,5 @@
 @font-face{font-family:Yuji;src:url(assets/yuji-boku.woff2);font-display:swap}
-@font-face{font-family:Cifras;unicode-range:U+0030-0039;src:url(assets/dm-sans.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Cifras;unicode-range:U+0030-0039;src:url(assets/cifras.woff2);font-weight:100 900;font-display:swap}
 :root{
  --paper:#f5eddd;--surface-card:#fff9ee;--ink-primary:#2c2019;--ink-muted:#594d41;--red:#a33220;--badge-warm:#f4dfcc;
  --line:1px solid #b6aa95;--wood:#39291f;
@@ -305,15 +305,15 @@ b, strong, output, textarea, input, button{font-family:inherit;font-weight:400}
  mask-image:linear-gradient(90deg,black,transparent 48%,transparent 74%,black);
  opacity:.58
 }
-.hero::after,.photo::after,.copy::before,.photo::before{
+.hero::after,.photo::after,.intro::before,.photo::before{
  content:"";position:absolute;pointer-events:none;inset:14px;
  background:var(--flor);background-size:clamp(68px,18%,116px) auto;opacity:.68
 }
-.hero::after,.copy::before{
+.hero::after,.intro::before{
  inset:clamp(12px,2vw,32px);filter:brightness(2.6);opacity:.72;
  background-size:clamp(74px,13vw,175px) auto
 }
-.copy::before,.photo::after{transform:scaleX(-1)}
+.intro::before,.photo::after{transform:scaleX(-1)}
 .photo::before,.photo::after{z-index:-1;inset:10px}
 .photo,#combos .photo{
  background:var(--paisaje),var(--ondas),var(--fibra),radial-gradient(ellipse at 44% 23%,#fff4de,#e6ccaa)
@@ -413,4 +413,25 @@ body:has(#basket:not([hidden])) footer{padding-bottom:100px}
  #cart[open]{display:block}
  #lines{overflow:visible}
  .cartHead{padding-block:6px}
+}
+
+/* En móvil las capas se mueven juntas sin redimensionar la foto ni el catálogo. */
+@media (prefers-reduced-motion:no-preference) and (max-width:699px),
+       (prefers-reduced-motion:no-preference) and (max-height:500px) and (pointer:coarse){
+ body{--travel:38svh;--slide:950ms 1.65s cubic-bezier(.42,0,.18,1) backwards}
+ .hero{height:100svh;margin-bottom:calc(-1 * var(--travel))}
+ .hero::before{bottom:var(--travel)}
+ .intro{animation:none}
+ #motion{bottom:calc(var(--travel) + 4px)}
+ .stage{height:62svh;transform-origin:60% 0;animation:photo-fit var(--slide)}
+ .copy,#motion,.storefront,footer{animation:slide-up var(--slide)}
+ .storefront{position:relative;background:var(--wood)}
+ @keyframes photo-fit{from{transform:scale(1.612903)}to{transform:scale(1)}}
+ @keyframes slide-up{from{transform:translate3d(0,var(--travel),0)}to{transform:translate3d(0,0,0)}}
+ @media(max-aspect-ratio:6/5){
+   .stage{height:51.46svh;transform-origin:81% 0}
+ }
+ @media(min-aspect-ratio:6/5){
+   .copy{--travel:19svh}
+ }
 }
