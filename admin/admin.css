@@ -1,0 +1,41 @@
+@font-face{font-family:DM;src:url(../assets/dm-sans.woff2)}
+@font-face{font-family:Yuji;src:url(../assets/yuji-boku.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#f9efdd url(../assets/papel.svg);font:16px/1.5 DM,sans-serif;color:#38271e}
+.wrap{width:min(94%,940px);margin:auto}
+header{background:#302118 url(../assets/ondas.svg);color:#fff2dd}
+header img{width:52px;background:#fff0d6;padding:3px;border-radius:4px}
+header span{margin-right:auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;flex-wrap:wrap}
+h1,h2{font:normal clamp(28px,5vw,45px)/1.2 Yuji,serif;margin:32px 0 18px}
+h2{font-size:26px;margin:0 0 12px}
+em,summary,#status{color:#982518;font-style:normal}
+#status{font-weight:600;overflow-wrap:anywhere}
+#start,.group{padding:clamp(16px,4vw,32px);border:1px solid #ceb599;background:linear-gradient(#fffaf0bb,#fffaf0bb),#fffaf0 url(../assets/ondas.svg);box-shadow:0 5px 15px #4224070d;margin-bottom:25px}
+#start{max-width:620px}
+p{margin:10px 0 18px}
+label{display:block;font-size:14px;font-weight:600}
+input,button{font:inherit;color:inherit;border:1px solid #ab9275;border-radius:5px;padding:10px 13px;background:#fffdf7;min-height:44px}
+input{width:100%;font-size:16px;margin-top:5px;min-width:0}
+#login input{margin-bottom:15px}
+button,summary{cursor:pointer;font-weight:600}
+button{color:#802819}
+button:hover{border-color:#911d13}
+.primary{background:#a12c1c;color:white;border-color:#962417}
+button:disabled{opacity:.54;cursor:default}
+details{margin-top:22px}
+.row{display:grid;grid-template-columns:1fr 2fr 1.1fr 1fr;gap:16px;align-items:center;padding:16px 0;border-top:1px solid #ddc9ad}
+.row strong{white-space:pre-line}
+.stock{color:#476342;display:flex;align-items:center;gap:7px;cursor:pointer}
+.stock input{width:21px;height:21px;min-height:0;margin:0;accent-color:#476342}
+.stock:has(input:not(:checked)){color:#962417}
+.actions{position:sticky;bottom:0;background:#f9efdd;border-top:1px solid #ab9275}
+#source{overflow-wrap:anywhere}
+@media(max-width:720px){
+.row{grid-template-columns:1fr 1fr;gap:10px}
+.row label:first-of-type{grid-column:span 2}
+.stock{grid-column:2;grid-row:1;justify-content:end}
+.row label:nth-of-type(2){grid-column:span 2}
+#login button{width:100%;margin-bottom:8px}
+.actions button{flex:auto}
+}
