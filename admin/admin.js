@@ -16,17 +16,23 @@ let session=null, original, sha, busy=false, dirty=false;
 const serialize=data=>prefix+JSON.stringify(data,null,2)+';\n';
 const validPrice=n=>n===null || (Number.isSafeInteger(n) && n>0 && n<=999999999);
 function parse(source){
-  const code=source.trim();
-  if(!code.startsWith(prefix)||!code.endsWith(';'))throw Error('Formato de catálogo desconocido.');
-  const data=JSON.parse(code.slice(prefix.length,-1));
+  const match=source.trim().match(/^const\s+NEKO_CATALOGO\s*=\s*(\{[\s\S]*\})\s*;?$/);
+  if(!match)throw Error('El archivo debe contener la declaración de NEKO_CATALOGO.');
+  let data;
+  try{data=JSON.parse(match[1])}catch{throw Error('El contenido de catalogo.js no es JSON válido. Revisá comas y comillas.')}
   for(const group in groups){
-    if(Object.keys(data[group]).length!==3)throw Error('Revisá las presentaciones del catálogo.');
+    if(!data[group] || Object.keys(data[group]).length!==weights.length)
+      throw Error(groups[group]+'. Se necesitan las presentaciones de 50, 100 y 150 g.');
     for(const w of weights){
       const item=data[group][w];
-      if(!item || typeof item.nombre!=='string'||!item.nombre.trim()||item.nombre.length>48||
-        !validPrice(item.precio)||Object.keys(item).length!==3)
-        throw Error('Revisá los datos del catálogo en GitHub.');
-      item.stock=normalizeStock(group,item.stock);
+      const label=groups[group]+' · '+w+' g por sobre. ';
+      if(!item)throw Error(label+'Falta esta presentación.');
+      if(typeof item.nombre!=='string'||!item.nombre.trim()||item.nombre.length>48)
+        throw Error(label+'El nombre debe tener entre 1 y 48 caracteres.');
+      if(!validPrice(item.precio))throw Error(label+'Usá un precio entero positivo o null.');
+      try{item.stock=normalizeStock(group,item.stock)}
+      catch{throw Error(label+'Revisá el stock de '+flavors(group).join(', ')+'.')}
+      if(Object.keys(item).length!==3)throw Error(label+'Hay campos adicionales. Se conservó el archivo original.');
     }
   }
   if(Object.keys(data).length!==2)throw Error('El catálogo contiene grupos desconocidos.');

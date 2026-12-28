@@ -60,7 +60,7 @@
 <details id="beneficios"><summary>¿Por qué sumar comida húmeda a su alimentación?</summary><div class="answer">
 <p>Con cada bocado de comida húmeda tu gato incorpora agua, algo útil si suele tomar poco. Las recetas de pollo, carne y pescado también suman proteína animal y variedad de aromas y texturas.</p>
 <p>NEKO es un alimento complementario. Servilo junto a su alimento completo y ajustá la cantidad con su veterinario.</p></div></details>
-<details><summary>¿Cómo funciona el pedido?</summary><div class="answer"><p>Elegí la presentación, el sabor y la cantidad. Tocá «Lo quiero», elegí envío o retiro y confirmá para abrir WhatsApp. Ahí coordinamos el pago y la entrega. Podés pedir un combo una sola vez o por suscripción semanal.</p></div></details>
+<details><summary>¿Cómo funciona el pedido?</summary><div class="answer"><p>Elegí la presentación, el sabor y la cantidad. Tocá «Lo quiero» para sumar cada producto. Abrí «Mi pedido», elegí envío o retiro y confirmá para abrir WhatsApp. Ahí coordinamos el pago y la entrega. Podés pedir un combo una sola vez o por suscripción semanal.</p></div></details>
 <details><summary>¿Cómo lo conservo y lo sirvo?</summary><div class="answer"><p>Guardá las porciones congeladas en el freezer. Pasá un sobre a la heladera la noche anterior y serví solo la cantidad indicada junto al balanceado. Una vez descongelado, mantenelo refrigerado hasta 48 horas y no lo vuelvas a congelar.</p></div></details>
 <details><summary>¿Cómo hago si nunca probó comida natural?</summary><div class="answer"><p>Empezá con una cucharadita junto a su comida habitual. Dale tiempo para acostumbrarse y avanzá de a poco según su tolerancia.</p></div></details>
 <details><summary>¿Cómo son los envíos?</summary><div class="answer"><p>Entregamos refrigerado o congelado para cuidar la cadena de frío. <span id="delivery"></span></p></div></details>
@@ -68,6 +68,26 @@
 </main>
 <footer><div class="wrap"><a class="brand" href="#inicio"><img src="assets/logo-neko.png" width="74" height="74" alt="NEKO"></a><a href="#individuales">Individuales</a><a href="#combos">Combos semanales</a><a href="#beneficios">¿Por qué NEKO?</a><a href="#faq">Cómo funciona</a><a id="ig" hidden></a><a data-wa>WhatsApp</a></div></footer>
 
+<button id="basket" aria-haspopup="dialog" aria-controls="cart" hidden>
+  <img alt="" width="42" height="42"><span>Mi pedido <b id="cartCount"></b><small id="cartAmount"></small></span>
+</button>
+<span id="cartNotice" role="status"></span>
+<dialog id="cart" aria-labelledby="cartTitle">
+  <div class="cartHead"><h2 id="cartTitle">El pedido de <em>mi michi</em></h2>
+    <form method="dialog"><button aria-label="Cerrar pedido" autofocus>×</button></form>
+  </div>
+  <ul id="lines"></ul>
+  <div class="cartFoot">
+    <div class="cartSum"><span id="cartCaption"></span><b id="cartTotal"></b></div>
+    <p id="cartNote" role="status"></p>
+    <p id="memoryNote" hidden>El navegador no pudo guardar el pedido en este dispositivo.</p>
+    <div class="methods" role="group" aria-label="Forma de entrega">
+      <button value="Envío">Envío</button><button value="Retiro">Retiro</button>
+    </div>
+    <a id="cartSend" class="confirm" data-wa aria-disabled="true">Confirmar por WhatsApp</a>
+    <form method="dialog"><button class="more">Seguir eligiendo</button></form>
+  </div>
+</dialog>
 <dialog id="portion" aria-labelledby="portionTitle"><div class="dialogHead"><h2 id="portionTitle">Guía de porciones</h2><form method="dialog"><button aria-label="Cerrar calculadora" autofocus>×</button></form></div><div class="calculator"><form id="profile">
 <div id="choices"></div>
 <details id="exact"><summary>¿Sabés el peso exacto de tu gato?</summary>

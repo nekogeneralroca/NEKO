@@ -127,11 +127,7 @@ function buildShop(group){
   const flavors=['Pollo','Carne','Pescado'];
   if(combo)flavors.push('Mix');
   const products=NEKO_CATALOGO[group];
-  // Los catálogos anteriores tenían una sola disponibilidad por tamaño.
-  function available(size,type){
-    const stock=products[size].stock;
-    return typeof stock==='boolean' ? stock : stock?.[type]===true;
-  }
+  const available=(size,type)=>inStock(group,size,type);
   const hasStock=size=>flavors.some(type=>available(size,type));
   const firstAvailable=sizes.findIndex(hasStock);
   let index=hasStock(100)||firstAvailable<0 ? 1 : firstAvailable,quantity=1;
@@ -154,18 +150,9 @@ function buildShop(group){
       <p class="taste" aria-live="polite"></p>
       <div class="buy"><div class="qty">
         <button aria-label="Restar unidad">−</button><output aria-label="Cantidad">1</output><button aria-label="Sumar unidad">+</button>
-      </div><button type="button" class="btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="delivery-${group}">
-        <span class="orderLabel">${icon('wa')}Lo quiero</span>${paw}
-      </button>
-      <div class="delivery" role="dialog" id="delivery-${group}" aria-labelledby="delivery-title-${group}" hidden>
-        <button type="button" class="dismiss" aria-label="Cerrar">×</button>
-        <h3 id="delivery-title-${group}">¿Cómo lo querés?</h3>
-        <p class="recap"></p>
-        <div class="methods" role="group" aria-label="Forma de entrega">
-          ${['Envío','Retiro'].map(method=>`<button type="button" aria-pressed="false">${method}${paw}</button>`).join('')}
-        </div>
-        <a class="confirm" data-wa aria-disabled="true">${icon('wa')}Confirmar por WhatsApp</a>
-      </div></div>
+      </div><button type="button" class="btn" aria-label="Lo quiero · Agregar al pedido">
+        <span class="orderLabel">${icon('bag')}Lo quiero</span>${paw}
+      </button></div>
       <div class="extras"><button class="guide" aria-haspopup="dialog">Calcular porción</button>
       ${combo?'<label><input type="checkbox" id="repeat"> Suscripción semanal</label>':''}</div>
     </div>`;
@@ -194,33 +181,13 @@ function buildShop(group){
       photo.src=config.productPhotos[group][flavor];
     }
   }
-  const buy=find('.buy .btn'), panel=find('.delivery'), confirm=find('.confirm');
-  const methods=[...find('.methods').children];
-  function closePanel(){
-    panel.hidden=true;
-    buy.setAttribute('aria-expanded','false');
-    methods.forEach(btn=>btn.setAttribute('aria-pressed','false'));
-    confirm.setAttribute('aria-disabled','true');
-    confirm.removeAttribute('href');
-    delete confirm.dataset.browser;
-    confirm.dataset.wa='';
-  }
+  const buy=find('.buy .btn');
   buy.onclick=()=>{
-    if(!panel.hidden) return closePanel();
-    stampOrder(buy);
-    panel.hidden=false;
-    buy.setAttribute('aria-expanded','true');
-    methods[0].focus({preventScroll:true});
-    const top=panel.offsetParent.getBoundingClientRect().top+panel.offsetTop;
-    if(top<12) window.scrollBy({top:top-12,behavior:'instant'});
+    addToCart({group,size:sizes[index],flavor,quantity,repeat:combo && find('#repeat').checked},buy);
+    quantity=1;
+    update();
   };
-  find('.dismiss').onclick=()=>{closePanel();buy.focus({preventScroll:true})};
-  panel.onkeydown=e=>{if(e.key==='Escape') find('.dismiss').click()};
-  for(const event of ['click','focusin']) document.addEventListener(event,e=>{
-    if(!panel.hidden && !panel.contains(e.target) && !buy.contains(e.target)) closePanel();
-  });
   function update(){
-    closePanel();
     const size=sizes[index];
     const {nombre:title,precio:pricePerUnit}=products[size];
     const stock=available(size,flavor);
@@ -252,26 +219,7 @@ function buildShop(group){
     buy.disabled=!stock;
     buy.setAttribute('aria-disabled',String(!stock));
     find('.orderLabel').lastChild.textContent=stock?'Lo quiero':'Sin stock';
-    const total=pricePerUnit==null?null:price(pricePerUnit*quantity);
-    find('.recap').textContent=`${quantity} × ${title} · ${flavor} · ${total??'Consultar precio'}`;
-    for(const option of methods) option.onclick=()=>{
-      if(!stock || option.getAttribute('aria-pressed')==='true') return;
-      methods.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===option)));
-      playSeal();
-      const shipping=option===methods[0];
-      const question=shipping
-        ? '¿Me confirman '+(total?'':'el precio, ')+'el costo del envío y cuándo llega?'
-        : '¿Me confirman '+(total?'':'el precio, ')+'dónde y cuándo puedo retirarlo?';
-      message(confirm,`¡Hola, NEKO! 😺 Quiero hacer este pedido para mi michi:
-
-🐾 ${quantity} × ${description()}${total?`
-Precio por ${combo?'combo':'porción'}: ${price(pricePerUnit)}
-${shipping?'Subtotal sin envío':'Total'}: ${total} ARS`:''}
-Entrega: ${shipping?'Envío a domicilio':'Retiro'}
-
-${question} 😻`);
-      confirm.setAttribute('aria-disabled','false');
-    };
+    buy.setAttribute('aria-label',stock?'Lo quiero · Agregar al pedido':'Sin stock');
     find('.guide').disabled=!stock;
     find('.guide').onclick=()=>{
       selected={size,description,pricePerUnit};
@@ -358,6 +306,196 @@ function stampOrder(link){
     {transform:'scale(1)'},{transform:'scale(.966)',offset:.52},{transform:'scale(1)'}
   ],230);
 }
+
+// Guardar solo la selección. Precio, nombre y stock se leen del catálogo actual.
+function inStock(group,size,flavor){
+  const stock=NEKO_CATALOGO[group][size].stock;
+  return typeof stock==='boolean'?stock:stock?.[flavor]===true;
+}
+const storageKey='neko:pedido:v1:'+location.pathname.replace(/(?:index|NEKO-portatil)\.html$/,'');
+const cart=new Map();
+const lineKey=item=>[item.group,item.size,item.flavor,item.repeat].join('/');
+function restoreCart(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');
+    if(!Array.isArray(saved))return;
+    for(const item of saved){
+      if(!item || !['individuales','combos'].includes(item.group) || !sizes.includes(item.size)
+        || !['Pollo','Carne','Pescado','Mix'].includes(item.flavor)
+        || typeof item.repeat!=='boolean' || (item.group==='individuales' && (item.repeat || item.flavor==='Mix'))
+        || !Number.isSafeInteger(item.quantity) || item.quantity<1)continue;
+      cart.set(lineKey(item),item);
+    }
+  }catch{/* Almacenamiento desactivado o datos ilegibles. */}
+}
+const dock=$('#basket'), basket=$('#cart'), lines=$('#lines'), send=$('#cartSend');
+const deliveryButtons=[...basket.querySelectorAll('.methods button')];
+let delivery='';
+dock.querySelector('img').src=config.logo;
+send.insertAdjacentHTML('afterbegin',icon('wa'));
+deliveryButtons.forEach(btn=>{
+  btn.insertAdjacentHTML('beforeend',paw);
+  btn.onclick=()=>{
+    if(delivery===btn.value)return;
+    delivery=btn.value;
+    playSeal();
+    updateTotals();
+  };
+});
+function detailsFor(item){
+  const {group,size,flavor,quantity,repeat}=item;
+  const product=NEKO_CATALOGO[group][size];
+  const combo=group==='combos';
+  const weight=(combo?'7 × ':'')+size+' g';
+  const name=product.nombre+' · '+weight;
+  const taste=flavor+(flavor==='Mix'?' ('+mix+')':'')+(repeat?' · Suscripción semanal':'');
+  const total=product.precio==null?null:product.precio*quantity;
+  return {name,taste,total,unit:product.precio,available:inStock(group,size,flavor),packs:quantity*(combo?7:1)};
+}
+function updateTotals(){
+  clearChatHelp();
+  let count=0,packs=0,sum=0,missing=false,sold=false;
+  const order=[];
+  for(const item of cart.values()){
+    const {name,taste,total,unit,available,packs:n}=detailsFor(item);
+    count+=item.quantity;
+    packs+=n;
+    if(!available)sold=true;
+    if(total==null)missing=true;
+    else sum+=total;
+    order.push(`🐾 ${item.quantity} × ${name} · ${taste}\n`+
+      (total==null?'Precio a consultar':`${price(unit)} c/u · ${price(total)}`));
+  }
+  dock.hidden=!count;
+  $('#cartCount').textContent=count;
+  const amount=sold?'Revisar stock':missing?'Consultar precio':price(sum);
+  $('#cartAmount').textContent=amount;
+  $('#cartTotal').textContent=amount;
+  $('#cartCaption').textContent=packs+' '+(packs===1?'sobre':'sobres')+' · '+(delivery==='Retiro'?'Total':'Subtotal');
+  const shipping=delivery==='Envío';
+  $('#cartNote').textContent=sold?'Quitá los productos sin stock para continuar.':
+    missing?'Confirmamos los precios pendientes por WhatsApp.':
+    shipping?'El envío se cotiza por WhatsApp.':'';
+  deliveryButtons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.value===delivery)));
+  const ready=Boolean(count && delivery && !sold);
+  send.setAttribute('aria-disabled',String(!ready));
+  if(!ready){
+    send.removeAttribute('href');
+    delete send.dataset.browser;
+    send.dataset.wa='';
+    return;
+  }
+  const totalText=missing?'Total a consultar':(shipping?'Subtotal sin envío':'Total')+': '+amount+' ARS';
+  const question=shipping?'el costo del envío y cuándo llega':'dónde y cuándo puedo retirarlo';
+  message(send,`¡Hola, NEKO! 😻 Mi michi ya eligió su comida.
+
+${order.join('\n\n')}
+
+Cantidad de sobres: ${packs}
+${totalText}
+Entrega: ${shipping?'Envío a domicilio':'Retiro'}
+
+¿Me confirman ${missing?'los precios, ':''}${question}? 😺`);
+}
+function renderCart(){
+  lines.replaceChildren();
+  for(const [key,item] of cart){
+    const {name,taste,total,available}=detailsFor(item);
+    const row=document.createElement('li');
+    row.innerHTML=`${animalSeal(item.flavor)}<div class="lineInfo"><b></b><span></span></div>
+      <button class="remove" aria-label="Quitar">×</button>
+      <div class="qty"><button aria-label="Restar">−</button><output></output><button aria-label="Sumar">+</button></div>
+      <b class="linePrice"></b>`;
+    row.querySelector('.lineInfo b').textContent=name;
+    row.querySelector('.lineInfo span').textContent=taste;
+    row.querySelector('.linePrice').textContent=available?price(total):'Sin stock';
+    if(!available)row.classList.add('unavailable');
+    row.querySelector('output').textContent=item.quantity;
+    const [remove,minus,plus]=row.querySelectorAll('button');
+    minus.disabled=!available||item.quantity===1;
+    plus.disabled=!available;
+    for(const [i,btn] of [remove,minus,plus].entries()){
+      btn.setAttribute('aria-label',btn.getAttribute('aria-label')+' '+name+' '+taste);
+      btn.onclick=()=>{
+        const pos=[...cart.keys()].indexOf(key);
+        if(!i)cart.delete(key);
+        else item.quantity+=i===1?-1:1;
+        if(!cart.size){
+          delivery='';
+          basket.close();
+          $('#individuales .buy .btn').focus({preventScroll:true});
+        }
+        saveCart();
+        const target=lines.children[Math.min(pos,cart.size-1)];
+        if(target){
+          const next=target.querySelectorAll('button')[i];
+          (next.disabled?target.querySelector('button'):next).focus({preventScroll:true});
+        }
+      };
+    }
+    lines.append(row);
+  }
+  updateTotals();
+}
+function saveCart(){
+  try{
+    if(cart.size)localStorage.setItem(storageKey,JSON.stringify([...cart.values()]));
+    else localStorage.removeItem(storageKey);
+  }catch{$('#memoryNote').hidden=false}
+  renderCart();
+}
+// Dejar libres los selectores y el botón de compra al desplazarse por el catálogo.
+const purchases=[...document.querySelectorAll('.purchase')];
+function placeDock(){
+  if(dock.hidden || basket.open)return;
+  const low=innerHeight-dock.offsetHeight-30;
+  const left=dock.getBoundingClientRect().left;
+  const covered=purchases.some(section=>{
+    const r=section.getBoundingClientRect();
+    return r.right>left && r.top<innerHeight && r.bottom>low;
+  });
+  dock.classList.toggle('above',covered);
+}
+window.addEventListener('scroll',placeDock,{passive:true});
+window.addEventListener('resize',placeDock);
+function walkToCart(button){
+  if(motion.matches)return;
+  const a=button.getBoundingClientRect(),b=dock.getBoundingClientRect();
+  const x=a.left+a.width/2,y=a.top+a.height/2;
+  const dx=b.left+b.width/2-x,dy=b.top+b.height/2-y;
+  const angle=Math.atan2(dy,dx);
+  const steps=Math.min(10,Math.max(3,Math.round(Math.hypot(dx,dy)/45)));
+  for(let i=1;i<=steps;i++){
+    const t=i/(steps+1),side=i%2?1:-1;
+    const mark=document.createElement('span');
+    mark.className='trail';
+    mark.innerHTML=paw;
+    mark.style.left=x+dx*t-Math.sin(angle)*10*side+'px';
+    mark.style.top=y+dy*t+Math.cos(angle)*10*side+'px';
+    mark.style.transform='translate(-50%,-50%) rotate('+(angle+Math.PI/2+side*.2)+'rad)';
+    document.body.append(mark);
+    const anim=mark.animate([{opacity:0},{opacity:1,offset:.12},{opacity:.92,offset:.56},{opacity:0}],
+      {duration:520,delay:160+75*i,fill:'both'});
+    anim.onfinish=anim.oncancel=()=>mark.remove();
+  }
+  dock.animate([{scale:'1'},{scale:'1.08'},{scale:'1'}],{delay:200+steps*75,duration:300});
+}
+function addToCart(item,button){
+  if(!inStock(item.group,item.size,item.flavor))return;
+  const key=lineKey(item);
+  item.quantity+=cart.get(key)?.quantity||0;
+  cart.set(key,item);
+  saveCart();
+  placeDock();
+  stampOrder(button);
+  walkToCart(button);
+  $('#cartNotice').textContent=item.flavor+' agregado. Mi pedido: '+$('#cartCount').textContent+' productos.';
+}
+dock.onclick=()=>{renderCart();basket.showModal();lines.scrollTop=0};
+basket.onclose=()=>{clearChatHelp();placeDock()};
+restoreCart();
+renderCart();
+placeDock();
 
 document.querySelectorAll('[data-wa]').forEach(link=>{
   if(!link.matches('.confirm')){
