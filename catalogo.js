@@ -5,8 +5,8 @@ const NEKO_CATALOGO = {
       "precio": null,
       "stock": {
         "Pollo": true,
-        "Carne": false,
-        "Pescado": false
+        "Carne": true,
+        "Pescado": true
       }
     },
     "100": {
@@ -14,8 +14,8 @@ const NEKO_CATALOGO = {
       "precio": null,
       "stock": {
         "Pollo": true,
-        "Carne": false,
-        "Pescado": false
+        "Carne": true,
+        "Pescado": true
       }
     },
     "150": {
@@ -23,8 +23,8 @@ const NEKO_CATALOGO = {
       "precio": null,
       "stock": {
         "Pollo": true,
-        "Carne": false,
-        "Pescado": false
+        "Carne": true,
+        "Pescado": true
       }
     }
   },
@@ -34,9 +34,9 @@ const NEKO_CATALOGO = {
       "precio": null,
       "stock": {
         "Pollo": true,
-        "Carne": false,
-        "Pescado": false,
-        "Mix": false
+        "Carne": true,
+        "Pescado": true,
+        "Mix": true
       }
     },
     "100": {
@@ -44,9 +44,9 @@ const NEKO_CATALOGO = {
       "precio": null,
       "stock": {
         "Pollo": true,
-        "Carne": false,
-        "Pescado": false,
-        "Mix": false
+        "Carne": true,
+        "Pescado": true,
+        "Mix": true
       }
     },
     "150": {
@@ -54,9 +54,9 @@ const NEKO_CATALOGO = {
       "precio": null,
       "stock": {
         "Pollo": true,
-        "Carne": false,
-        "Pescado": false,
-        "Mix": false
+        "Carne": true,
+        "Pescado": true,
+        "Mix": true
       }
     }
   }
