@@ -2,7 +2,7 @@ const NEKO_CATALOGO = {
   "individuales": {
     "50": {
       "nombre": "NEKO 50",
-      "precio": null,
+      "precio": 2200,
       "stock": {
         "Pollo": true,
         "Carne": false,
@@ -11,7 +11,7 @@ const NEKO_CATALOGO = {
     },
     "100": {
       "nombre": "NEKO 100",
-      "precio": null,
+      "precio": 3500,
       "stock": {
         "Pollo": true,
         "Carne": false,
@@ -20,7 +20,7 @@ const NEKO_CATALOGO = {
     },
     "150": {
       "nombre": "NEKO 150",
-      "precio": null,
+      "precio": 4000,
       "stock": {
         "Pollo": true,
         "Carne": false,
@@ -31,7 +31,7 @@ const NEKO_CATALOGO = {
   "combos": {
     "50": {
       "nombre": "COMBO 01",
-      "precio": null,
+      "precio": 14000,
       "stock": {
         "Pollo": true,
         "Carne": false,
@@ -41,7 +41,7 @@ const NEKO_CATALOGO = {
     },
     "100": {
       "nombre": "COMBO 02",
-      "precio": null,
+      "precio": 22000,
       "stock": {
         "Pollo": true,
         "Carne": false,
@@ -51,7 +51,7 @@ const NEKO_CATALOGO = {
     },
     "150": {
       "nombre": "COMBO 03",
-      "precio": 99999,
+      "precio": 26000,
       "stock": {
         "Pollo": true,
         "Carne": false,
