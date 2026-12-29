@@ -115,7 +115,7 @@ playback();
 
 let selected;
 const portion=$('#portion');
-const mix='3 de pollo, 2 de carne y 2 de pescado';
+const mix='Variedades a coordinar';
 const sizes=[50,100,150];
 const totals=['350 g','700 g','1,05 kg'];
 // Siluetas para los sellos de tinta. El nombre accesible sigue siendo el del botón.
@@ -244,7 +244,7 @@ function buildShop(group){
     const stock=available(size,flavor);
     const content=combo?'7 × '+size+' g · '+totals[index]+' en total':'1 porción de '+size+' g';
 
-    const taste=flavor==='Mix'?'Mix ('+mix+')':flavor;
+    const taste=flavor==='Mix'?'Mix · '+mix:flavor;
     const description=()=>title+' ('+content+'), '+taste+(combo&&$('#repeat').checked?', con suscripción semanal':'');
     find('.summary span').textContent=title+' · '+(combo?'7 × '+size+' g':size+' g');
     find('.summary b').textContent=stock ? price(pricePerUnit==null?null:pricePerUnit*quantity) : 'Sin stock';
@@ -421,7 +421,7 @@ function detailsFor(item){
   const combo=group==='combos';
   const weight=(combo?'7 × ':'')+size+' g';
   const name=product.nombre+' · '+weight;
-  const taste=flavor+(flavor==='Mix'?' ('+mix+')':'')+(repeat?' · Suscripción semanal':'');
+  const taste=flavor+(flavor==='Mix'?' · '+mix:'')+(repeat?' · Suscripción semanal':'');
   const total=product.precio==null?null:product.precio*quantity;
   return {name,taste,total,unit:product.precio,available:inStock(group,size,flavor),packs:quantity*(combo?7:1)};
 }
