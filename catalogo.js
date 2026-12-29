@@ -30,7 +30,7 @@ const NEKO_CATALOGO = {
   },
   "combos": {
     "50": {
-      "nombre": "COMBO 01",
+      "nombre": "COMBO SEMANAL PARA UNO",
       "precio": 20000,
       "stock": {
         "Pollo": true,
@@ -40,7 +40,7 @@ const NEKO_CATALOGO = {
       }
     },
     "100": {
-      "nombre": "COMBO 02",
+      "nombre": "COMBO SEMANAL PARA COMPARTIR",
       "precio": 25000,
       "stock": {
         "Pollo": true,
@@ -50,7 +50,7 @@ const NEKO_CATALOGO = {
       }
     },
     "150": {
-      "nombre": "COMBO 03",
+      "nombre": "COMBO SEMANAL FAMILIAR",
       "precio": 35000,
       "stock": {
         "Pollo": true,
