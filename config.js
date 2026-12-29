@@ -3,8 +3,8 @@ const NEKO_CONFIG = {
   instagramHandle: "",
   deliveryZones: "Consultanos por tu barrio",
   deliveryDays: "Coordinamos el día de entrega por WhatsApp",
-  heroPhoto: "./assets/gato.webp",
-  secondPhoto: "./assets/mesa.webp",
+  heroPhoto: "./assets/tuco.webp",
+  secondPhoto: "./assets/mesa-pollo.webp",
   video: "", // Opcional, por ejemplo "./assets/portada.mp4"
   productPhotos: {
     individuales: {Pollo: "", Carne: "", Pescado: ""},

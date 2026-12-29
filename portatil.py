@@ -1,6 +1,7 @@
 from pathlib import Path
-import base64,mimetypes
-html=Path('index.html').read_text().replace('<link rel="stylesheet" href="styles.css">','<style>'+Path('styles.css').read_text()+'</style>')
+import base64,mimetypes,re
+html=re.sub(r'<link rel="preload"[^>]+>', '', Path('index.html').read_text())
+html=re.sub(r'\?v=[\w.-]+(?=")', '', html).replace('<link rel="stylesheet" href="styles.css">','<style>'+Path('styles.css').read_text()+'</style>')
 for f in ['config.js','catalogo.js','app.js']:
  source=Path(f).read_text()
  if f=='catalogo.js': source=source.replace('<','\\u003c')

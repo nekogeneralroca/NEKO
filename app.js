@@ -27,7 +27,7 @@ document.querySelectorAll('.brand img, .stamp').forEach(img => {
   img.src = config.logo;
 });
 $('link[rel=icon]').href = config.logo;
-$('#heroPhoto').onerror = function(){this.onerror=null; this.src='assets/gato.webp'};
+$('#heroPhoto').onerror = function(){this.onerror=null; this.src='assets/tuco.webp'};
 $('#heroPhoto').src = config.heroPhoto;
 $('#delivery').textContent = config.deliveryZones + '. ' + config.deliveryDays + '.';
 if(config.instagramHandle){
@@ -53,18 +53,32 @@ function message(link,content){
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 // Si el visitante ya está navegando, no moverle el catálogo.
 const reveal=document.getAnimations().filter(a=>
-  ['reveal-products','slide-up','photo-fit'].includes(a.animationName));
+  ['reveal-products','slide-up','slide-center','photo-fit'].includes(a.animationName));
+const rootClasses=document.documentElement.classList;
 if(reveal.length){
+  let manual=false;
   const hold=()=>{
     if(scrollY<=0)return;
-    for(const animation of reveal){
-      if(animation.playState==='running')animation.pause();
-    }
+    manual=true;
+    for(const animation of reveal)animation.pause();
     removeEventListener('scroll',hold);
   };
   addEventListener('scroll',hold,{passive:true});
+  hold();
   Promise.allSettled(reveal.map(a=>a.finished)).then(()=>removeEventListener('scroll',hold));
-}
+  const packets=new Image();
+  packets.src='assets/pollo-100.webp';
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const ready=Promise.allSettled([
+    document.fonts.ready, $('#heroPhoto').decode(), $('.stamp').decode(), packets.decode(),
+    wait(1650)
+  ]);
+  // Una descarga lenta no debe bloquear el catálogo.
+  Promise.race([ready,wait(3400)]).then(()=>requestAnimationFrame(()=>{
+    if(manual)for(const animation of reveal)animation.pause();
+    rootClasses.replace('preparing','prepared');
+  }));
+}else rootClasses.remove('preparing');
 const toggle=$('#motion');
 const film=$('#film');
 const stage=$('.stage');
@@ -128,6 +142,13 @@ const paw = `<svg class="paw" viewBox="0 0 80 80" fill="currentColor" aria-hidde
     <path d="M40 39C31 34 26 43 21 50C9 64 16 76 29 71Q40 67 51 71C65 75 71 62 59 49C53 41 49 35 40 39Z"/>
   </g></svg>`;
 
+// Encuadre de cada sobre dentro de la foto original de 864 × 1152.
+const photos={
+  Pollo:[['assets/pollo-50.webp',222,164,420,824],['assets/pollo-100.webp',153,195,555,753],['assets/pollo-150.webp',176,183,511,780]],
+  Carne:[['assets/carne-50.webp',224,145,417,844],['assets/carne-100.webp',112,163,636,827],['assets/carne-150.webp',165,179,494,784]],
+  Pescado:[['assets/pescado-50.webp',224,145,415,845],['assets/pescado-100.webp',84,105,692,942],['assets/pescado-150.webp',189,184,481,780]],
+  Mix:[['assets/mix-50.webp'],['assets/mix-100.webp'],['assets/mix-150.webp']]
+};
 function buildShop(group){
   const section=document.getElementById(group);
   const find=selector=>section.querySelector(selector);
@@ -148,7 +169,8 @@ function buildShop(group){
   section.innerHTML=`
     <div class="photo">
       <div class="packets" role="img"></div>
-      <div class="caption"><span></span><span>Imagen ilustrativa</span></div>
+      <div class="caption"><span></span><span>Envasado al vacío</span></div>
+      <div class="ingredients"><b>Contiene</b> pollo, hígado de pollo, corazón de pollo, zanahoria, zapallo y caldo.</div>
     </div>
     <div class="purchase">
       <h2>${name}</h2>
@@ -180,13 +202,34 @@ function buildShop(group){
   }
   const packets=find('.packets');
   function display(){
-    const types=flavor==='Mix'?['Pollo','Carne','Pescado','Pollo','Carne','Pescado','Pollo']:Array(combo?7:1).fill(flavor);
-    packets.innerHTML=types.map((type,i)=>`<div class="packet" style="--i:${i-3};background-position:${flavors.indexOf(type)*50}% 50%"></div>`).join('');
-    if(config.productPhotos?.[group]?.[flavor]){
-      const photo=new Image();
-      photo.alt='';
-      photo.onload=()=>{if(config.productPhotos[group][flavor]===photo.getAttribute('src'))packets.replaceChildren(photo)};
-      photo.src=config.productPhotos[group][flavor];
+    const [src,x,y,w,h]=photos[flavor][index];
+    const custom=config.productPhotos?.[group]?.[flavor];
+    find('.ingredients').hidden=flavor!=='Pollo';
+    packets.replaceChildren();
+    if(custom || flavor==='Mix'){
+      const img=new Image();
+      img.alt='';
+      img.src=custom || src;
+      packets.append(img);
+      return;
+    }
+    for(let i=0;i<(combo?7:1);i++){
+      const frame=document.createElement('div');
+      frame.className='packet';
+      frame.style.setProperty('--i',i-3);
+      frame.style.aspectRatio=w+'/'+h;
+      const img=new Image();
+      img.alt='';
+      img.src=src;
+      img.style.cssText='width:'+86400/w+'%;height:'+115200/h+'%;left:'+(-100*x/w)+'%;top:'+(-100*y/h)+'%';
+      frame.append(img);
+      if(flavor==='Pollo'){
+        const sticker=document.createElement('span');
+        sticker.className='recipe';
+        sticker.textContent=find('.ingredients').textContent;
+        frame.append(sticker);
+      }
+      packets.append(frame);
     }
   }
   const buy=find('.buy .btn');
@@ -246,6 +289,8 @@ function buildShop(group){
   Array.from(find('.sizes').children).forEach((btn,i)=>btn.onclick=()=>{
     if(i===index) return;
     index=i;
+    if(!available(sizes[index],flavor))flavor=flavors.find(type=>available(sizes[index],type))||flavor;
+    display();
     playSeal();
     update();
   });
@@ -257,7 +302,27 @@ function buildShop(group){
 buildShop('individuales');
 buildShop('combos');
 
+const choices=[...document.querySelectorAll('.choices button')];
+function selectLine(choice){
+  for(const button of choices){
+    const active=button===choice;
+    button.setAttribute('aria-expanded',String(active));
+    document.getElementById(button.getAttribute('aria-controls')).hidden=!active;
+  }
+}
+for(const button of choices)button.onclick=()=>{
+  const opening=button.getAttribute('aria-expanded')==='false';
+  selectLine(opening?button:null);
+  if(opening){
+    playSeal();
+    document.querySelector('.lines').scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});
+  }
+};
 function revealBenefits(){
+  if(['#individuales','#combos'].includes(location.hash)){
+    selectLine($('#chooseExtra'));
+    $(location.hash).scrollIntoView();
+  }
   if(location.hash==='#beneficios')$('#beneficios').open=true;
 }
 window.addEventListener('hashchange',revealBenefits);
@@ -431,6 +496,7 @@ function renderCart(){
         if(!cart.size){
           delivery='';
           basket.close();
+          selectLine($('#chooseExtra'));
           $('#individuales .buy .btn').focus({preventScroll:true});
         }
         saveCart();
@@ -500,6 +566,12 @@ function addToCart(item,button){
   $('#cartNotice').textContent=item.flavor+' agregado. Mi pedido: '+$('#cartCount').textContent+' productos.';
 }
 dock.onclick=()=>{renderCart();basket.showModal();lines.scrollTop=0};
+$('.more').onclick=()=>{
+  if($('#complementaria').hidden){
+    selectLine($('#chooseExtra'));
+    requestAnimationFrame(()=>$('#individuales').scrollIntoView());
+  }
+};
 basket.onclose=()=>{clearChatHelp();placeDock()};
 restoreCart();
 renderCart();

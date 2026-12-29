@@ -36,8 +36,8 @@ em{color:#f6af80}
 #combos .photo{background:radial-gradient(ellipse at 35% 15%,#eddec1,#c0a582)}
 .packets{height:clamp(210px,61vw,320px);position:relative;transform:scale(var(--scale));transition:transform .25s}
 .packets img{width:100%;height:100%;object-fit:contain}
-.packet{position:absolute;top:50%;left:50%;height:78%;aspect-ratio:1/1.18;background:url(assets/sobres.webp) no-repeat;background-size:300% auto;transform:translate(-50%,-50%) rotate(-7deg);filter:drop-shadow(4px 10px 6px #4d291a40)}
-#combos .packet{height:64%;transform:translate(-50%,-43%) rotate(calc(var(--i)*10deg));transform-origin:50% 155%;filter:drop-shadow(-3px 5px 4px #38190261)}
+.packet{position:absolute;top:50%;left:50%;height:81%;overflow:hidden;box-shadow:4px 9px 12px #4d291a45;transform:translate(-50%,-50%) rotate(-7deg);}
+#combos .packet{height:64%;transform:translate(-50%,-43%) rotate(calc(var(--i)*10deg));transform-origin:50% 155%;box-shadow:-3px 5px 7px #38190261}
 .caption{justify-content:space-between;position:relative;padding:10px 5%;font-size:12px;letter-spacing:0;gap:8px;flex-wrap:wrap}
 .purchase{padding:24px 6% 13px}
 .purchase h2{font-size:clamp(25px,3.05vw,44px)}
@@ -186,7 +186,7 @@ label{font-size:14px;font-weight:400}
  .intro{min-height:62vh;min-height:62svh}
 }
 @media(max-width:699px) and (orientation:portrait){
- .intro{--seal-size:min(43vw,21svh,230px);padding-bottom:4svh}
+ .intro{--seal-size:min(39vw,17.5svh,230px);padding-bottom:4svh}
  #motion{bottom:4px;right:4px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -289,7 +289,7 @@ b, strong, output, textarea, input, button{font-family:inherit;font-weight:400}
 
 /* Papel y grabados de NEKO */
 :root{
- --fibra:url(assets/papel.svg) repeat;
+ --fibra:url(assets/papel.webp) repeat;
  --ondas:url(assets/ondas.svg) center / 640px 320px repeat;
  --paisaje:url(assets/paisaje.svg) center / 100% auto no-repeat;
  --flor:url(assets/esquina.svg) left top / contain no-repeat;
@@ -427,11 +427,61 @@ body:has(#basket:not([hidden])) footer{padding-bottom:100px}
  .copy,#motion,.storefront,footer{animation:slide-up var(--slide)}
  .storefront{position:relative;background:var(--wood)}
  @keyframes photo-fit{from{transform:scale(1.612903)}to{transform:scale(1)}}
- @keyframes slide-up{from{transform:translate3d(0,var(--travel),0)}to{transform:translate3d(0,0,0)}}
+ @keyframes slide-up{from{transform:translate3d(0,38svh,0)}to{transform:translate3d(0,0,0)}}
  @media(max-aspect-ratio:6/5){
    .stage{height:51.46svh;transform-origin:81% 0}
  }
  @media(min-aspect-ratio:6/5){
-   .copy{--travel:19svh}
+   .copy{animation-name:slide-center}
+   @keyframes slide-center{from{transform:translate3d(0,19svh,0)}to{transform:translate3d(0,0,0)}}
  }
 }
+
+/* El sello se reproduce mientras se preparan las capas de la subida. */
+.preparing :is(.intro,.stage,.copy,#motion,.storefront,footer),
+.prepared :is(.intro,.stage,.copy,#motion,.storefront,footer){animation-delay:0s}
+.preparing :is(.intro,.stage,.copy,#motion,.storefront,footer){animation-play-state:paused}
+@media (prefers-reduced-motion:no-preference) and (max-width:699px),
+       (prefers-reduced-motion:no-preference) and (max-height:500px) and (pointer:coarse){
+ .preparing :is(.stage,.copy,.storefront){will-change:transform}
+}
+
+/* Tuco y los sobres reales */
+@media(min-aspect-ratio:6/5){
+ .intro{justify-items:start;padding-left:6%}
+}
+@media(max-aspect-ratio:6/5){
+ .stage{transform-origin:79% 0}
+ .stage img{object-position:79% center}
+ .stage:after{background:linear-gradient(transparent 48%,#21120a 99%)}
+}
+.lines{padding-top:clamp(20px,4svh,48px);text-align:center}
+.lines h2{font-size:clamp(25px,3vw,40px);margin-bottom:18px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,30px)}
+.choices button{position:relative;padding:22px 42px 22px 24px;text-align:left;background:var(--flor),var(--ondas),var(--fibra),#fbefda;background-size:36px,640px 320px,300px;color:var(--ink-primary);border:1px solid #b58554;outline:1px solid #b58554;outline-offset:-6px}
+.choices button::after{content:'+';position:absolute;right:6%;top:50%;transform:translateY(-50%);font-size:26px;color:var(--red)}
+.choices button[aria-expanded=true]::after{content:'−'}
+.choices button[aria-expanded=true],.choices button:hover{outline:2px solid var(--red);color:var(--red)}
+.choices button:focus-visible{box-shadow:0 0 0 3px white}
+.choices span{font-size:clamp(19px,2.2vw,30px);display:block;line-height:1.25}
+.choices small{display:block;font-size:14px;color:#62442e;margin-top:6px}
+#chooseFull small{color:var(--red);font-weight:bold}
+.lineNote,#completa{padding:24px 0 0;text-align:center;max-width:760px;margin:auto}
+#completa h3{font-size:24px;margin-bottom:10px;color:#f6af80}
+#productos{padding-bottom:28px}
+.packet img{position:absolute;max-width:none}
+.packets>img{padding:5%}
+.ingredients{margin:0 5% 5%;padding:10px 14px;border:3px double #a67838;background:var(--fibra),#fff5df;color:#412b18;font-size:15px;line-height:1.45}
+.ingredients b{color:#855105;text-transform:uppercase;letter-spacing:.04em}
+.flavors button.sold{opacity:1;color:#755e4a;text-decoration:none}
+.flavors .sold .animal{opacity:.55;width:23px}
+.flavors .sold:after{content:'Agotado';color:#902615;font-size:12px}
+@media(max-width:760px){
+ .choices{grid-template-columns:1fr}
+ .choices button{padding:16px 36px 16px 24px}
+ .choices small{font-size:13px}
+ .ingredients{font-size:14px}
+}
+
+.packet{container-type:inline-size}
+.recipe{position:absolute;bottom:3%;left:8%;width:84%;padding:1.6% 2%;text-align:center;font:600 3.45cqw/1.1 sans-serif;text-transform:uppercase;color:#774905;background:#fff0d5;border-radius:1cqw;box-shadow:0 0 1px #794e23}

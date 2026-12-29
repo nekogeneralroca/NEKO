@@ -10,13 +10,22 @@
 <meta property="og:locale" content="es_AR">
 <meta property="og:type" content="website">
 <meta property="og:description" content="Recetas naturales, congeladas en porciones individuales. Descubrí la Línea Complementaria.">
-<meta property="og:image" content="./assets/gato.webp">
-<meta property="og:image:alt" content="Gato atigrado junto a un cuenco de comida NEKO">
+<meta property="og:image" content="./assets/tuco.webp">
+<meta property="og:image:alt" content="Tuco, el gato de NEKO">
 <link rel="icon" href="./assets/logo-neko.png">
-<link rel="stylesheet" href="styles.css">
-<script defer src="config.js"></script>
-<script defer src="catalogo.js"></script>
-<script defer src="app.js"></script>
+<link rel="preload" as="image" href="assets/tuco.webp" fetchpriority="high">
+<link rel="preload" as="font" href="assets/yuji-boku.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="assets/cifras.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/logo-neko.png">
+<link rel="preload" as="image" href="assets/pollo-100.webp">
+<link rel="stylesheet" href="styles.css?v=tuco2">
+<script>
+document.documentElement.classList.add('preparing');
+setTimeout(()=>document.documentElement.classList.remove('preparing'),4500);
+</script>
+<script defer src="config.js?v=tuco2"></script>
+<script defer src="catalogo.js?v=tuco2"></script>
+<script defer src="app.js?v=tuco2"></script>
 </head>
 <body id="inicio">
 <a class="skip" href="#principal">Saltar al contenido</a>
@@ -36,8 +45,8 @@
 <main id="principal">
 <section class="hero">
 <div class="stage">
-<img id="heroPhoto" src="assets/gato.webp" alt="Gato atigrado junto a un cuenco de pollo" fetchpriority="high">
-<img id="second" fetchpriority="low" decoding="async" alt="Presentación ilustrativa de NEKO con sello rojo y grabado de gato">
+<img id="heroPhoto" src="assets/tuco.webp" alt="Tuco comiendo pollo de un cuenco de cerámica" fetchpriority="high">
+<img id="second" fetchpriority="low" decoding="async" alt="Sobre NEKO de pollo de 100 g junto al cuenco">
 <video id="film" hidden muted loop playsinline></video>
 </div>
 <button id="motion" type="button" aria-label="Pausar portada">Ⅱ</button>
@@ -49,22 +58,36 @@
 </div></section>
 <div class="storefront">
 <section id="productos">
+<div class="wrap lines">
+<h2>Elegí tu línea</h2>
+<div class="choices">
+<button type="button" aria-expanded="false" aria-controls="complementaria" id="chooseExtra">
+<span>Línea complementaria</span><small>Para sumar a su comida habitual</small></button>
+<button type="button" aria-expanded="false" aria-controls="completa" id="chooseFull">
+<span>Línea completa</span><small>Próximamente</small></button>
+</div>
+<div id="completa" hidden><h3>Línea completa · Próximamente</h3>
+<p>Estamos preparando una receta pensada para cubrir todas las necesidades nutricionales de tu gato y reemplazar su comida habitual. Todavía no está a la venta.</p></div>
+</div>
+<div id="complementaria" hidden>
+<p class="wrap lineNote">Sumá estas porciones a la dieta de tu gato. La línea complementaria no reemplaza su alimento completo.</p>
 <div class="wrap catalog" aria-label="Alimento complementario para gatos">
 <article id="individuales"></article>
 <article id="combos"></article>
+</div>
 </div>
 </section>
 <div class="specs"><div class="wrap"><span><i data-i="cross"></i>Asesorados por veterinarios</span><span><i data-i="bag"></i>Envasado al vacío</span><span><i data-i="snow"></i>Cadena de frío</span></div></div>
 <section id="faq"><div class="wrap">
 <h2>Sobre <em>NEKO</em></h2>
 <div>
-<details id="beneficios"><summary>¿Por qué sumar comida húmeda a su alimentación?</summary><div class="answer">
-<p>Con cada bocado de comida húmeda tu gato incorpora agua, algo útil si suele tomar poco. Las recetas de pollo, carne y pescado también suman proteína animal y variedad de aromas y texturas.</p>
-<p>NEKO es un alimento complementario. Servilo junto a su alimento completo y ajustá la cantidad con su veterinario.</p></div></details>
-<details><summary>¿Cómo funciona el pedido?</summary><div class="answer"><p>Elegí la presentación, el sabor y la cantidad. Tocá «Lo quiero» para sumar cada producto. Abrí «Mi pedido», elegí envío o retiro y confirmá para abrir WhatsApp. Ahí coordinamos el pago y la entrega. Podés pedir un combo una sola vez o por suscripción semanal.</p></div></details>
-<details><summary>¿Cómo lo conservo y lo sirvo?</summary><div class="answer"><p>Guardá las porciones congeladas en el freezer. Pasá un sobre a la heladera la noche anterior y serví solo la cantidad indicada junto al balanceado. Una vez descongelado, mantenelo refrigerado hasta 48 horas y no lo vuelvas a congelar.</p></div></details>
+<details id="beneficios"><summary>¿Qué le aporta la carne a tu gato?</summary><div class="answer">
+<p>Tu gato es carnívoro estricto. Necesita nutrientes como la taurina, presente en tejidos animales como el corazón de pollo. Nuestra receta de pollo suma proteína animal, humedad y nuevas texturas a su plato.</p>
+<p>La carne sola no cubre todas sus necesidades. Ofrecele la línea complementaria junto con su alimento completo y consultá con su veterinario qué porción le conviene.</p></div></details>
+<details><summary>¿Cómo funciona el pedido?</summary><div class="answer"><p>Elegí tus porciones o combos y tocá «Lo quiero». En «Mi pedido», elegí envío o retiro y confirmá. Coordinamos el pago y la entrega por WhatsApp.</p></div></details>
+<details><summary>¿Cómo lo conservo y lo sirvo?</summary><div class="answer"><p>Las porciones llegan congeladas. Guardalas en el freezer y pasá un sobre a la heladera la noche anterior. Antes de servir, dejá que se temple unos minutos solo la porción que va a comer.</p><p>Una vez abierto, usalo en el día. Si sobra, guardalo enseguida bien cerrado en la heladera y consumilo dentro de las 48 horas desde que se descongeló. No lo vuelvas a congelar.</p></div></details>
 <details><summary>¿Cómo hago si nunca probó comida natural?</summary><div class="answer"><p>Empezá con una cucharadita junto a su comida habitual. Dale tiempo para acostumbrarse y avanzá de a poco según su tolerancia.</p></div></details>
-<details><summary>¿Cómo son los envíos?</summary><div class="answer"><p>Entregamos refrigerado o congelado para cuidar la cadena de frío. <span id="delivery"></span></p></div></details>
+<details><summary>¿Cómo son los envíos?</summary><div class="answer"><p>Entregamos las porciones congeladas para cuidar la cadena de frío. <span id="delivery"></span></p></div></details>
 </div></div></section>
 </div>
 </main>

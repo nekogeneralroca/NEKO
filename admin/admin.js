@@ -212,7 +212,7 @@ window.addEventListener('pagehide',logout);
 function localData(){
   const data={individuales:{},combos:{}};
   for(const group in groups)weights.forEach((weight,i)=>{
-    data[group][weight]={nombre:group==='combos'?'COMBO 0'+(i+1):'NEKO '+weight,precio:null,stock:normalizeStock(group,true)};
+    data[group][weight]={nombre:group==='combos'?'COMBO 0'+(i+1):'NEKO '+weight,precio:null,stock:{...normalizeStock(group,false),Pollo:true}};
   });
   return data;
 }
