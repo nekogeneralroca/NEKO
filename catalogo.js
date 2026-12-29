@@ -51,7 +51,7 @@ const NEKO_CATALOGO = {
     },
     "150": {
       "nombre": "COMBO 03",
-      "precio": null,
+      "precio": 99999,
       "stock": {
         "Pollo": true,
         "Carne": false,
